@@ -130,7 +130,7 @@ function testWorkspaces()
 function testRecordingFilters()
 {
     $transport = new MockTransport([jsonResponse([
-        'recordings' => [recording()],
+        'recordings' => [['source' => 'Scenario'] + recording()],
         'pagination' => ['page_size' => 10, 'offset' => 0, 'total_count' => 1],
         'statistics' => [
             'total_count' => '1',
@@ -145,6 +145,7 @@ function testRecordingFilters()
         'uploadedFrom' => '2026-11-25',
         'status' => ['completed', 'failed'],
         'search' => 'Иван & + /',
+        'source' => ['Scenario', 'API'],
         'metadataFilters' => [
             ['field' => 'branch_id', 'operator' => 'equals', 'value' => 'Б-01'],
             MetadataFilter::fromArray(['field' => 'flag', 'operator' => 'exists', 'includeEmpty' => false]),
@@ -153,13 +154,15 @@ function testRecordingFilters()
     ]);
     $url = $transport->requests[0][1];
     $expected = 'https://mindvoice.example/proxy/v1/workspaces/' . rawurlencode('ws/пример') . '/recordings?'
-        . 'page_size=10&offset=0&uploaded_from=2026-11-25&status=completed&status=failed&search=' . rawurlencode('Иван & + /')
+        . 'page_size=10&offset=0&uploaded_from=2026-11-25&status=completed&status=failed&source=Scenario&source=API&search='
+        . rawurlencode('Иван & + /')
         . '&metadata_filters=' . rawurlencode('[{"field":"branch_id","operator":"equals","value":"Б-01"},{"field":"flag","operator":"exists","include_empty":false}]')
         . '&only_without_transcription=false';
     same($expected, $url, 'Сериализация URL и параметров');
 
     $recording = $result->recordings[0];
     check($recording instanceof RecordingItem, 'Элемент списка является моделью');
+    same('Scenario', $recording->source, 'Источник сценария хранилища');
     same('18446744073709551615', $recording->file->sizeBytes, 'Точный uint64');
     same(PHP_INT_SIZE >= 8 ? 9007199254740993 : '9007199254740993', $recording->metadata->large, 'Большое JSON-целое');
     same('18446744073709551615', $recording->metadata->beyond_int, 'JSON-целое за пределами PHP');
@@ -202,23 +205,41 @@ function testModelPresence()
     rejects('LogicException', function () use ($group) { $group->logic = 'new'; });
 }
 
+/** Проверяет передачу описания при импорте и его чтение из ответа. */
+function testImportRecording()
+{
+    $description = "## Звонок\n- Обсудили доставку";
+    $transport = new MockTransport([jsonResponse(['recording' => recording() + ['description' => $description]], 202)]);
+    $result = client($transport)->importRecording('ws-example', [
+        'file' => ['url' => 'https://storage.example/call.wav'],
+        'description' => $description,
+    ]);
+
+    $body = json_decode($transport->requests[0][3], true);
+    same($description, $body['description'], 'Описание на верхнем уровне JSON');
+    same($description, $result->recording->description, 'Описание принято из ответа');
+}
+
 /** Проверяет загрузку с текущей позиции, выборочные поля и владение исходным файлом. */
 function testMultipart()
 {
+    $description = "## Звонок\n- Обсудили доставку";
     $source = stream("prefix\xff\x00audio");
     fseek($source, 6);
     try {
-        $transport = new MockTransport([jsonResponse(['recording' => recording()])]);
+        $transport = new MockTransport([jsonResponse(['recording' => recording() + ['description' => $description]])]);
         $result = client($transport)->uploadRecording('ws-example', new UploadRecordingInput([
             'file' => $source,
             'filename' => 'Запись "один".wav',
             'contentType' => 'audio/wav',
+            'description' => $description,
             'metadata' => [],
             'recordedAt' => '2026-11-26T00:00:00Z',
             'retentionDays' => 10,
             'checkDuplicates' => false,
         ]));
         same('fl-example', $result->recording->id, 'ID после загрузки');
+        same($description, $result->recording->description, 'Описание в ответе');
         same(6, ftell($source), 'Файл не прочитан до начала передачи');
         $body = $transport->requests[0][3];
         check($body instanceof MultipartBody, 'Multipart передаётся потоком');
@@ -233,6 +254,7 @@ function testMultipart()
         check(strpos($total, 'filename="Запись \"один\".wav"') !== false, 'Имя файла экранировано');
         check(strpos($total, "Content-Type: audio/wav\r\n\r\n\xff\x00audio") !== false, 'Содержимое исходного файла');
         check(strpos($total, "Content-Type: application/json\r\n\r\n{}") !== false, 'JSON-часть с метаданными');
+        check(strpos($total, "name=\"description\"\r\n\r\n{$description}\r\n") !== false, 'Текстовая часть с описанием');
         check(strpos($total, "name=\"check_duplicates\"\r\n\r\nfalse") !== false, 'false в multipart');
         check(strpos($total, "name=\"retention_days\"\r\n\r\n10") !== false, 'Срок хранения в multipart');
         check(is_resource($source), 'Исходный поток остаётся открытым');
@@ -374,7 +396,10 @@ function testInvalidInput()
 }
 
 // Запускаем весь набор на любом поддерживаемом интерпретаторе без тестовых зависимостей.
-$tests = ['testWorkspaces', 'testRecordingFilters', 'testUpdate', 'testModelPresence', 'testMultipart', 'testFiles', 'testRuns', 'testErrors', 'testInvalidInput'];
+$tests = [
+    'testWorkspaces', 'testRecordingFilters', 'testUpdate', 'testModelPresence', 'testImportRecording',
+    'testMultipart', 'testFiles', 'testRuns', 'testErrors', 'testInvalidInput',
+];
 foreach ($tests as $test) {
     try {
         $test();

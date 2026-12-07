@@ -14,8 +14,8 @@ final class UploadRecordingInput
     /**
      * Принимает открытый читаемый поток и параметры записи.
      *
-     * @param array{file: resource, filename: string, contentType: string, metadata?: array|\stdClass,
-     *     recordedAt?: string, retentionDays?: int, checkDuplicates?: bool} $fields
+     * @param array{file: resource, filename: string, contentType: string, description?: string,
+     *     metadata?: array|\stdClass, recordedAt?: string, retentionDays?: int, checkDuplicates?: bool} $fields
      */
     public function __construct($fields)
     {
@@ -43,7 +43,10 @@ final class UploadRecordingInput
 
         // Проверяем необязательные поля и сохраняем явное false.
         $validated = ['file' => $file, 'filename' => $filename, 'contentType' => $contentType];
-        $optional = ['metadata' => 'stdClass', 'recordedAt' => 'string', 'retentionDays' => 'int', 'checkDuplicates' => 'bool'];
+        $optional = [
+            'description' => 'string', 'metadata' => 'stdClass', 'recordedAt' => 'string',
+            'retentionDays' => 'int', 'checkDuplicates' => 'bool',
+        ];
         foreach ($optional as $name => $type) {
             if (array_key_exists($name, $fields)) {
                 $validated[$name] = Payload::convert($fields[$name], $type, 'input.' . $name, true);
@@ -81,7 +84,9 @@ final class UploadRecordingInput
         }
         $boundary = bin2hex($bytes);
         $prefix = '';
+        // Описание передаём текстом, сохраняя исходные переносы строк.
         foreach ([
+            'description' => 'description',
             'metadata' => 'metadata',
             'recordedAt' => 'recorded_at',
             'retentionDays' => 'retention_days',

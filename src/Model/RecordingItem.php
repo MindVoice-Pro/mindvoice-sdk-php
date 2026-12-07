@@ -12,6 +12,7 @@ use MindVoice\Sdk\Internal\Model;
  *
  * @property-read string $id
  * @property-read string $source
+ * @property-read string|null $description
  * @property-read \stdClass $metadata
  * @property-read RecordingItemFile $file
  * @property-read RecordingItemAudio|null $audio
@@ -26,6 +27,7 @@ final class RecordingItem extends Model
     const FIELDS = [
         'id' => ['id', 'string', true, false],
         'source' => ['source', 'string', true, false],
+        'description' => ['description', 'string', false, false],
         'metadata' => ['metadata', 'stdClass', true, false],
         'file' => ['file', \MindVoice\Sdk\Model\RecordingItemFile::class, true, false],
         'audio' => ['audio', \MindVoice\Sdk\Model\RecordingItemAudio::class, false, false],

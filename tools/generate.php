@@ -390,6 +390,7 @@ final class PhpGenerator
             || $schema['required'] !== ['file']
             || $types !== [
                 'check_duplicates' => 'boolean',
+                'description' => 'string',
                 'file' => 'binary',
                 'metadata' => self::SCHEMA_REF . 'JsonObject',
                 'recorded_at' => self::SCHEMA_REF . 'Timestamp',
