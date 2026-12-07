@@ -79,6 +79,7 @@ try {
         'file' => $file,
         'filename' => 'call.mp3',
         'contentType' => 'audio/mpeg',
+        'description' => 'Звонок по заявке клиента',
         'metadata' => ['external_id' => 'call-123'],
     ]);
     $recordingId = $uploaded->recording->id;
@@ -95,9 +96,17 @@ try {
 Для импорта передайте прямую ссылку на аудио, доступную MindVoice.
 
 ```php
-$imported = $client->importRecording($workspaceId, ['file' => ['url' => $audioUrl]]);
+$imported = $client->importRecording($workspaceId, [
+    'file' => ['url' => $audioUrl],
+    'description' => 'Звонок по заявке клиента',
+]);
 $recordingId = $imported->recording->id;
 ```
+
+Необязательное `description` принимает обычный текст или Markdown до 1 048 576
+байт в UTF-8. Сохранённое значение доступно в `$recording->description`.
+Чтобы выбрать записи из сценариев хранилища, вызовите
+`listRecordings($workspaceId, ['source' => ['Scenario']])`.
 
 Проверяйте `getRecording($workspaceId, $recordingId)->recording->processing->status`
 с паузой между запросами. Статус `completed` означает, что аудио подготовлено.

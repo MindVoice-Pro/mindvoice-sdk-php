@@ -12,6 +12,7 @@ use MindVoice\Sdk\Internal\Model;
  * @property-read string $title
  * @property-read string $type
  * @property-read string $prompt
+ * @property-read bool|null $enabled
  * @property-read bool|null $required
  * @property-read bool|null $flagWhen
  * @property-read string|null $severity
@@ -34,6 +35,7 @@ final class AnalysisQuestionInput extends Model
         'title' => ['title', 'string', true, false],
         'type' => ['type', 'string', true, false],
         'prompt' => ['prompt', 'string', true, false],
+        'enabled' => ['enabled', 'bool', false, false],
         'required' => ['required', 'bool', false, false],
         'flag_when' => ['flagWhen', 'bool', false, false],
         'severity' => ['severity', 'string', false, false],
