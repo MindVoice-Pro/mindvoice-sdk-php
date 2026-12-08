@@ -18,6 +18,7 @@ use MindVoice\Sdk\Internal\Model;
  * @property-read TranscriptionRunItemResult|null $result
  * @property-read TranscriptionRunItemStatistics|null $statistics
  * @property-read TranscriptionRunItemBilling $billing
+ * @property-read string|null $resultReason
  */
 final class TranscriptionRunItem extends Model
 {
@@ -32,5 +33,6 @@ final class TranscriptionRunItem extends Model
         'result' => ['result', \MindVoice\Sdk\Model\TranscriptionRunItemResult::class, false, false],
         'statistics' => ['statistics', \MindVoice\Sdk\Model\TranscriptionRunItemStatistics::class, false, false],
         'billing' => ['billing', \MindVoice\Sdk\Model\TranscriptionRunItemBilling::class, true, false],
+        'result_reason' => ['resultReason', 'string', false, false],
     ];
 }
