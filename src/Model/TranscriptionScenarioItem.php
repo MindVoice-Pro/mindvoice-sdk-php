@@ -19,6 +19,8 @@ use MindVoice\Sdk\Internal\Model;
  * @property-read TranscriptionScenarioItemTrigger $trigger
  * @property-read TranscriptionScenarioItemAudit $audit
  * @property-read TranscriptionScenarioItemStatistics $statistics
+ * @property-read bool|null $trimNonSpeech
+ * @property-read VADSettings|null $vadSettings
  */
 final class TranscriptionScenarioItem extends Model
 {
@@ -34,5 +36,7 @@ final class TranscriptionScenarioItem extends Model
         'trigger' => ['trigger', \MindVoice\Sdk\Model\TranscriptionScenarioItemTrigger::class, true, false],
         'audit' => ['audit', \MindVoice\Sdk\Model\TranscriptionScenarioItemAudit::class, true, false],
         'statistics' => ['statistics', \MindVoice\Sdk\Model\TranscriptionScenarioItemStatistics::class, true, false],
+        'trim_non_speech' => ['trimNonSpeech', 'bool', false, false],
+        'vad_settings' => ['vadSettings', \MindVoice\Sdk\Model\VADSettings::class, false, false],
     ];
 }
