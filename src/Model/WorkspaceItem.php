@@ -16,6 +16,7 @@ use MindVoice\Sdk\Internal\Model;
  * @property-read string|null $subscriberId
  * @property-read WorkspaceItemAccess $access
  * @property-read WorkspaceItemAudit $audit
+ * @property-read int|null $employeeChannel
  */
 final class WorkspaceItem extends Model
 {
@@ -28,5 +29,6 @@ final class WorkspaceItem extends Model
         'subscriber_id' => ['subscriberId', 'string', false, false],
         'access' => ['access', \MindVoice\Sdk\Model\WorkspaceItemAccess::class, true, false],
         'audit' => ['audit', \MindVoice\Sdk\Model\WorkspaceItemAudit::class, true, false],
+        'employee_channel' => ['employeeChannel', 'int', false, false],
     ];
 }

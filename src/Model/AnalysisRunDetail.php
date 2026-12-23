@@ -19,6 +19,8 @@ use MindVoice\Sdk\Internal\Model;
  * @property-read AnalysisRunDetailBilling $billing
  * @property-read AnalysisRunDetailResult $result
  * @property-read AnalysisRunDetailStatistics $statistics
+ * @property-read list<TranscriptParticipant>|null $participants
+ * @property-read list<TranscriptParticipantIdentity>|null $participantIdentities
  */
 final class AnalysisRunDetail extends Model
 {
@@ -33,5 +35,7 @@ final class AnalysisRunDetail extends Model
         'billing' => ['billing', \MindVoice\Sdk\Model\AnalysisRunDetailBilling::class, true, false],
         'result' => ['result', \MindVoice\Sdk\Model\AnalysisRunDetailResult::class, true, false],
         'statistics' => ['statistics', \MindVoice\Sdk\Model\AnalysisRunDetailStatistics::class, true, false],
+        'participants' => ['participants', ['list', \MindVoice\Sdk\Model\TranscriptParticipant::class], false, false],
+        'participant_identities' => ['participantIdentities', ['list', \MindVoice\Sdk\Model\TranscriptParticipantIdentity::class], false, false],
     ];
 }
