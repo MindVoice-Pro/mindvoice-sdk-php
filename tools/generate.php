@@ -418,21 +418,31 @@ final class PhpGenerator
     }
 }
 
-// Загружаем актуальную спецификацию с портала в память и проверяем ожидаемую версию контракта.
+// Читаем локальный OpenAPI для проверки будущего контракта или загружаем опубликованную схему.
 $root = dirname(__DIR__);
-$remote = 'https://developer.mindvoice.pro/openapi.yaml';
-$curl = curl_init($remote);
-curl_setopt_array($curl, [
-    CURLOPT_RETURNTRANSFER => true,
-    CURLOPT_CONNECTTIMEOUT => 10,
-    CURLOPT_TIMEOUT => 30,
-    CURLOPT_FOLLOWLOCATION => false,
-]);
-$yaml = curl_exec($curl);
-if ($yaml === false || curl_getinfo($curl, CURLINFO_HTTP_CODE) !== 200) {
-    throw new RuntimeException('Портал не вернул спецификацию OpenAPI.');
+if ($argc > 1) {
+    if ($argc !== 3 || $argv[1] !== '--spec') {
+        throw new RuntimeException('Используйте --spec <путь к OpenAPI>.');
+    }
+    $yaml = file_get_contents($argv[2]);
+    if ($yaml === false) {
+        throw new RuntimeException('Не удалось прочитать локальный OpenAPI.');
+    }
+} else {
+    $remote = 'https://developer.mindvoice.pro/openapi.yaml';
+    $curl = curl_init($remote);
+    curl_setopt_array($curl, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_CONNECTTIMEOUT => 10,
+        CURLOPT_TIMEOUT => 30,
+        CURLOPT_FOLLOWLOCATION => false,
+    ]);
+    $yaml = curl_exec($curl);
+    if ($yaml === false || curl_getinfo($curl, CURLINFO_HTTP_CODE) !== 200) {
+        throw new RuntimeException('Портал не вернул спецификацию OpenAPI.');
+    }
+    unset($curl);
 }
-unset($curl);
 $spec = Yaml::parse($yaml);
 if (!str_starts_with($spec['openapi'] ?? '', '3.1.') || ($spec['components']['securitySchemes']['HTTPBearer']['scheme'] ?? null) !== 'bearer') {
     throw new RuntimeException('Не поддерживается версия или схема авторизации опубликованного OpenAPI.');

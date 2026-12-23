@@ -19,6 +19,9 @@ use MindVoice\Sdk\Internal\Model;
  * @property-read TranscriptionRunItemStatistics|null $statistics
  * @property-read TranscriptionRunItemBilling $billing
  * @property-read string|null $resultReason
+ * @property-read AudioOptimization|null $audioOptimization
+ * @property-read bool|null $trimNonSpeech
+ * @property-read VADSettings|null $vadSettings
  */
 final class TranscriptionRunItem extends Model
 {
@@ -34,5 +37,8 @@ final class TranscriptionRunItem extends Model
         'statistics' => ['statistics', \MindVoice\Sdk\Model\TranscriptionRunItemStatistics::class, false, false],
         'billing' => ['billing', \MindVoice\Sdk\Model\TranscriptionRunItemBilling::class, true, false],
         'result_reason' => ['resultReason', 'string', false, false],
+        'audio_optimization' => ['audioOptimization', \MindVoice\Sdk\Model\AudioOptimization::class, false, false],
+        'trim_non_speech' => ['trimNonSpeech', 'bool', false, false],
+        'vad_settings' => ['vadSettings', \MindVoice\Sdk\Model\VADSettings::class, false, true],
     ];
 }

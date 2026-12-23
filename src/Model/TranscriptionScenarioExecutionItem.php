@@ -15,6 +15,7 @@ use MindVoice\Sdk\Internal\Model;
  * @property-read string $triggerType
  * @property-read TranscriptionScenarioExecutionItemExecution $execution
  * @property-read TranscriptionScenarioExecutionItemStatistics $statistics
+ * @property-read AudioOptimization|null $audioOptimization
  */
 final class TranscriptionScenarioExecutionItem extends Model
 {
@@ -26,5 +27,6 @@ final class TranscriptionScenarioExecutionItem extends Model
         'trigger_type' => ['triggerType', 'string', true, false],
         'execution' => ['execution', \MindVoice\Sdk\Model\TranscriptionScenarioExecutionItemExecution::class, true, false],
         'statistics' => ['statistics', \MindVoice\Sdk\Model\TranscriptionScenarioExecutionItemStatistics::class, true, false],
+        'audio_optimization' => ['audioOptimization', \MindVoice\Sdk\Model\AudioOptimization::class, false, false],
     ];
 }

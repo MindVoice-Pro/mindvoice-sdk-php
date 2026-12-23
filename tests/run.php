@@ -209,14 +209,18 @@ function testModelPresence()
 function testImportRecording()
 {
     $description = "## Звонок\n- Обсудили доставку";
+    $metadata = ['amount' => -125.5, 'confirmed' => false, 'date' => '2026-12-23T14:30:45+03:00',
+        'employee_id' => '00017', 'text' => str_repeat('🧪', 8193), 'unset' => null];
     $transport = new MockTransport([jsonResponse(['recording' => recording() + ['description' => $description]], 202)]);
     $result = client($transport)->importRecording('ws-example', [
         'file' => ['url' => 'https://storage.example/call.wav'],
         'description' => $description,
+        'metadata' => $metadata,
     ]);
 
     $body = json_decode($transport->requests[0][3], true);
     same($description, $body['description'], 'Описание на верхнем уровне JSON');
+    same($metadata, $body['metadata'], 'Типы и длинные строки метаданных сохранены');
     same($description, $result->recording->description, 'Описание принято из ответа');
 }
 
@@ -340,6 +344,7 @@ function testErrors()
         'code' => 'validation_error',
         'message' => 'Проверьте поля',
         'violations' => [['field_path' => 'metadata.label', 'code' => 'invalid', 'message' => 'Ошибка поля']],
+        'details' => ['field' => 'label', 'field_type' => 'integer'],
         'request_id' => 'body-request-id',
     ]], 422);
     $large = new Response(416, ['X-Request-ID' => 'header-id', 'Retry-After' => '10', 'Content-Range' => 'bytes */10'], stream(str_repeat('x', 131072)));
@@ -351,6 +356,8 @@ function testErrors()
     same(422, $error->statusCode, 'HTTP-статус ошибки');
     same('validation_error', $error->error->code, 'Код API');
     same('metadata.label', $error->error->violations[0]->fieldPath, 'Поле нарушения');
+    same('label', $error->error->details->field, 'Код метаполя');
+    same('integer', $error->error->details->field_type, 'Ожидаемый тип метаполя');
     same('body-request-id', $error->requestId, 'ID запроса из тела');
 
     $error = rejects(ApiException::class, function () use ($client) { $client->downloadRecording('ws', 'fl'); });

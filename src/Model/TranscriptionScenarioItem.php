@@ -21,6 +21,7 @@ use MindVoice\Sdk\Internal\Model;
  * @property-read TranscriptionScenarioItemStatistics $statistics
  * @property-read bool|null $trimNonSpeech
  * @property-read VADSettings|null $vadSettings
+ * @property-read AudioOptimization|null $audioOptimization
  */
 final class TranscriptionScenarioItem extends Model
 {
@@ -38,5 +39,6 @@ final class TranscriptionScenarioItem extends Model
         'statistics' => ['statistics', \MindVoice\Sdk\Model\TranscriptionScenarioItemStatistics::class, true, false],
         'trim_non_speech' => ['trimNonSpeech', 'bool', false, false],
         'vad_settings' => ['vadSettings', \MindVoice\Sdk\Model\VADSettings::class, false, false],
+        'audio_optimization' => ['audioOptimization', \MindVoice\Sdk\Model\AudioOptimization::class, false, false],
     ];
 }
